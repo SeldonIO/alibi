@@ -316,7 +316,10 @@ def fetch_adult(features_drop: Optional[list] = None, return_X_y: bool = False, 
         data[f] = data_tmp
 
     # get categorical features and apply labelencoding
-    categorical_features = [f for f in features if data[f].dtype == 'O']
+    categorical_features = [
+        f for f in features
+        if pd.api.types.is_object_dtype(data[f]) or pd.api.types.is_string_dtype(data[f])
+    ]
     category_map = {}
     for f in categorical_features:
         le = LabelEncoder()

@@ -30,6 +30,14 @@ import transformers
 from transformers import TFAutoModelForMaskedLM, AutoTokenizer
 
 
+def _load_tf_masked_lm(model_path: Union[str, Path], **kwargs: Any) -> Any:
+    try:
+        return TFAutoModelForMaskedLM.from_pretrained(model_path, **kwargs)
+    except TypeError:
+        # transformers 4.x with newer safetensors raises TypeError iterating safe_open
+        return TFAutoModelForMaskedLM.from_pretrained(model_path, use_safetensors=False, **kwargs)
+
+
 class LanguageModel(abc.ABC):
     SUBWORD_PREFIX = ''  #: Language model subword prefix.
 
@@ -57,7 +65,7 @@ class LanguageModel(abc.ABC):
 
         if preloading:
             # set model (for performance reasons the `call` method is wrapped in tf.function)
-            self.model = TFAutoModelForMaskedLM.from_pretrained(model_path)
+            self.model = _load_tf_masked_lm(model_path)
 
             self.caller = tf.function(self.model.call, experimental_relax_shapes=True)
 
@@ -74,7 +82,7 @@ class LanguageModel(abc.ABC):
             Path to the checkpoint.
         """
         # set model (for performance reasons the `call` method is wrapped in tf.function)
-        self.model = TFAutoModelForMaskedLM.from_pretrained(path, local_files_only=True)
+        self.model = _load_tf_masked_lm(path, local_files_only=True)
 
         self.caller = tf.function(self.model.call, experimental_relax_shapes=True)
 

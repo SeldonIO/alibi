@@ -108,7 +108,7 @@ def test_unknown_kind(rf_classifier, kind):
     explainer = PartialDependence(predictor=predictor.predict_proba,)
     with pytest.raises(ValueError) as err:
         explainer.explain(X=None, kind=kind)
-    assert re.search("``kind=\'\w+\'`` is invalid", err.value.args[0].lower())  # noqa: W605
+    assert re.search(r"``kind='\w+'`` is invalid", err.value.args[0].lower())
 
 
 @pytest.mark.parametrize('rf_classifier', [lazy_fixture('iris_data')], indirect=True)
@@ -492,10 +492,13 @@ def test_sklearn_blackbox(rf_classifier, adult_data, features, params):
     X_train = adult_data['X_train'][:100]
 
     # compute sklearn explanation
+    sklearn_params = dict(params)
+    if version.parse(sklearn.__version__) >= version.parse('1.3.0'):
+        sklearn_params.update(categorical_features=list(adult_data['metadata']['category_map'].keys()))
     exp_sklearn = partial_dependence(X=X_train,
                                      estimator=predictor_pipeline,
                                      features=features,
-                                     **params)
+                                     **sklearn_params)
 
     # compute alibi explanation
     exp_alibi = get_alibi_pd_explanation(predictor=predictor_pipeline.predict_proba,

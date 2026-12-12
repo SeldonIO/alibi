@@ -63,7 +63,10 @@ def gen_category_map(data: Union[pd.DataFrame, np.ndarray],
     # infer categorical columns
     if categorical_columns is None:
         try:
-            categorical_columns = [i for i in range(n_features) if data.iloc[:, i].dtype == 'O']  # NB: 'O'
+            categorical_columns = [
+                i for i in range(n_features)
+                if pd.api.types.is_object_dtype(data.iloc[:, i]) or pd.api.types.is_string_dtype(data.iloc[:, i])
+            ]
         except AttributeError:
             raise
 

@@ -250,10 +250,15 @@ def tf_keras_iris_explainer(models, iris_data, rf_classifier):
     BATCH_SIZE = 100
 
     # Define encoder. `tanh` is added to work with DDPG.
-    encoder = keras.Sequential([
-        models[1],
-        keras.layers.Activation(tf.math.tanh)
-    ])
+    class EncoderTanh(keras.Model):
+        def __init__(self, enc: keras.Model, **kwargs):
+            super().__init__(**kwargs)
+            self.enc = enc
+
+        def call(self, inputs, **kwargs):
+            return tf.math.tanh(self.enc(inputs, **kwargs))
+
+    encoder = EncoderTanh(models[1])
 
     # Define decoder. `atanh` is added to work with DDPG
     decoder = keras.Sequential([

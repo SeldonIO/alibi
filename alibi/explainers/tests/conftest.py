@@ -19,6 +19,18 @@ from alibi.utils.download import spacy_model
 import tensorflow as tf
 
 import alibi_testing
+import alibi_testing.modules
+
+try:
+    import torch
+    if hasattr(torch.serialization, 'add_safe_globals'):
+        torch.serialization.add_safe_globals([
+            alibi_testing.modules.CNN,
+            torch.nn.modules.conv.Conv2d,
+            torch.nn.modules.linear.Linear,
+        ])
+except ImportError:
+    pass
 from alibi_testing.data import get_adult_data, get_iris_data, get_diabetes_data, get_mnist_data, \
     get_movie_sentiment_data
 

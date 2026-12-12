@@ -18,7 +18,7 @@ def test_trustscore(filter_type):
 
     # fit logistic regression to training data
     np.random.seed(0)
-    clf = LogisticRegression(solver='liblinear', multi_class='auto')
+    clf = LogisticRegression(max_iter=200)
     clf.fit(X_train, Y_train)
     Y_pred = clf.predict(X_test)
     Y_pred_proba = clf.predict_proba(X_test)

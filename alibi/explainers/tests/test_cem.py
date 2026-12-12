@@ -19,7 +19,7 @@ def test_cem(disable_tf2):
 
     # fit random forest to training data
     np.random.seed(0)
-    clf = LogisticRegression(solver='liblinear')
+    clf = LogisticRegression(max_iter=200)
     clf.fit(X, Y)
 
     # define prediction function

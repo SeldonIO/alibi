@@ -4,6 +4,7 @@ This module contains utility functions for the Counterfactual with Reinforcement
 """
 
 
+import inspect
 import os
 import random
 from typing import List, Dict, Callable, Union, Optional, TYPE_CHECKING
@@ -602,7 +603,10 @@ def load_model(path: Union[str, os.PathLike]) -> nn.Module:
     -------
     Loaded model.
     """
-    model = torch.load(path)
+    if 'weights_only' in inspect.signature(torch.load).parameters:
+        model = torch.load(path, weights_only=False)
+    else:
+        model = torch.load(path)
     model.eval()
     return model
 

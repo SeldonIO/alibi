@@ -240,6 +240,7 @@ def tree_explainer(rf_classifier, iris_data):
 
 
 # need to define a wrapper for the decoder to return a list of tensors
+@keras.utils.register_keras_serializable()
 class DecoderList(keras.Model):
     def __init__(self, decoder: keras.Model, **kwargs):
         super().__init__(**kwargs)

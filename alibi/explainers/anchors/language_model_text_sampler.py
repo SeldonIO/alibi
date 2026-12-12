@@ -500,7 +500,7 @@ class LanguageModelSampler(AnchorTextSampler):
 
         for i in range(logits.shape[0]):
             # select indices corresponding to the current row `i`
-            idx = tf.reshape(tf.where(mask_row == i), shape=-1)
+            idx = tf.reshape(tf.where(mask_row == i), shape=(-1,))
 
             # select columns corresponding to the current row `i`
             cols = tf.gather(mask_col, idx)
@@ -522,7 +522,7 @@ class LanguageModelSampler(AnchorTextSampler):
                 idx = i * mult_factor + j + min(i, remainder)
 
                 # Sample indices
-                ids_k = tf.reshape(tf.random.categorical(top_k_logits, 1), shape=-1)
+                ids_k = tf.reshape(tf.random.categorical(top_k_logits, 1), shape=(-1,))
 
                 # Set the unmasked tokens and for the masked one and replace them with the samples drawn
                 sampled_tokens[idx] = tokens[i]
@@ -591,7 +591,7 @@ class LanguageModelSampler(AnchorTextSampler):
 
         for i in range(tokens.shape[0]):
             # get the columns indexes and store them in the buffer
-            idx = tf.reshape(tf.where(mask_row == i), shape=-1)
+            idx = tf.reshape(tf.where(mask_row == i), shape=(-1,))
             cols = tf.gather(mask_col, idx)
             masked_idx.append(cols)
 
@@ -628,7 +628,7 @@ class LanguageModelSampler(AnchorTextSampler):
             top_k_logits = (top_k_logits / temperature) if use_proba else (top_k_logits * 0)
 
             # Sample indices
-            ids_k = tf.reshape(tf.random.categorical(top_k_logits, 1), shape=-1)
+            ids_k = tf.reshape(tf.random.categorical(top_k_logits, 1), shape=(-1,))
 
             # replace masked tokens with the sampled one
             tokens[masked_rows, masked_cols] = tf.gather(top_k_tokens, ids_k, batch_dims=1)

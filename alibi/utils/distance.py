@@ -1,6 +1,7 @@
+import inspect
 import numpy as np
 from sklearn.manifold import MDS
-from typing import Dict, Tuple, Callable, Optional, Union
+from typing import Any, Dict, Tuple, Callable, Optional, Union
 
 
 def cityblock_batch(X: np.ndarray,
@@ -205,8 +206,17 @@ def multidim_scaling(d_pair: dict,
         # distance smoothening
         v **= smooth
         # fit multi-dimensional scaler
-        mds = MDS(n_components=n_components, max_iter=5000, eps=1e-9, random_state=0, n_init=4,
-                  dissimilarity="precomputed", metric=use_metric)
+        mds_params = inspect.signature(MDS.__init__).parameters
+        if 'dissimilarity' in mds_params:
+            mds = MDS(n_components=n_components, max_iter=5000, eps=1e-9, random_state=0, n_init=4,
+                      dissimilarity="precomputed", metric=use_metric)
+        else:
+            mds_kwargs: Dict[str, Any] = {'metric': 'precomputed', 'metric_mds': use_metric}
+            if 'init' in mds_params:
+                mds_kwargs['init'] = 'random'
+            mds = MDS(n_components=n_components, max_iter=5000, eps=1e-9, random_state=0, n_init=4,
+                      **mds_kwargs)
+
         d_fit = mds.fit(v)
         emb = d_fit.embedding_  # coordinates in embedding space
         # use biggest single observation Frobenius norm as origin

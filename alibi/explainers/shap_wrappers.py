@@ -309,9 +309,9 @@ class KernelShap(Explainer, FitMixin):
             probabilities, then the link should be set to ``'logit'`` to ensure correct force plots.
         link
             Valid values are ``'identity'`` or ``'logit'``. A generalized linear model link to connect the feature
-            importance values to the model output. Since the feature importance values, :math:`\phi`, sum up to the
+            importance values to the model output. Since the feature importance values, :math:`\\phi`, sum up to the
             model output, it often makes sense to connect them to the ouput with a link function where
-            :math:`link(output - expected\_value) = sum(\phi)`. Therefore, for a model which outputs probabilities,
+            :math:`link(output - expected\\_value) = sum(\\phi)`. Therefore, for a model which outputs probabilities,
             ``link='logit'`` makes the feature effects have log-odds (evidence) units and ``link='identity'`` means
             that the feature effects have probability units. Please see this `example`_ for an in-depth discussion 
             about the semantics of explaining the model in the probability or margin space.
@@ -856,9 +856,13 @@ class KernelShap(Explainer, FitMixin):
         shap_values = self._explainer.get_explanation(X, **kwargs)
         self.expected_value = self._explainer.expected_value
         expected_value = self.expected_value
-        # for scalar model outputs a single numpy array is returned
+        # for scalar model outputs a single 2D numpy array is returned;
+        # shap >= 0.45 returns a 3D array (n_instances, n_features, n_outputs) for multi-output models
         if isinstance(shap_values, np.ndarray):
-            shap_values = [shap_values]
+            if shap_values.ndim == 3:
+                shap_values = [shap_values[..., i] for i in range(shap_values.shape[-1])]
+            else:
+                shap_values = [shap_values]
         if isinstance(expected_value, float):
             expected_value = [expected_value]
 
@@ -1063,7 +1067,7 @@ class TreeShap(Explainer, FitMixin):
                 with the `background_data` argument set and requires specifying labels, `y`, when calling `explain`. \
                 If the objective is squared error, then the transformation :math:`(output - y)^2` is applied. For \
                 binary cross-entropy objective, the transformation :math:`log(1 + exp(output)) - y * output` with  \
-                :math:`y \in \{0, 1\}`. Currently only binary cross-entropy and squared error losses can be explained. \
+                :math:`y \\in \\{0, 1\\}`. Currently only binary cross-entropy and squared error losses can be explained. \
 
         feature_names
             Used to compute the `names` field, which appears as a key in each of the values of the `importances`
@@ -1343,8 +1347,14 @@ class TreeShap(Explainer, FitMixin):
             )
         self.expected_value = self._explainer.expected_value
         expected_value = self.expected_value
+        # shap >= 0.45 returns a trailing output axis for multi-output models:
+        # 3D (n_instances, n_features, n_outputs) or 4D (n_instances, n_features, n_features, n_outputs)
         if isinstance(shap_output, np.ndarray):
-            shap_output = [shap_output]
+            expected_ndim = 4 if interactions else 3
+            if shap_output.ndim == expected_ndim:
+                shap_output = [shap_output[..., i] for i in range(shap_output.shape[-1])]
+            else:
+                shap_output = [shap_output]
         if isinstance(expected_value, float):
             expected_value = [expected_value]
 

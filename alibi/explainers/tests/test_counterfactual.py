@@ -12,7 +12,7 @@ from alibi.explainers import Counterfactual
 @pytest.fixture
 def logistic_iris():
     X, y = load_iris(return_X_y=True)
-    lr = LogisticRegression(solver='lbfgs', multi_class='multinomial', max_iter=200).fit(X, y)
+    lr = LogisticRegression(solver='lbfgs', max_iter=200).fit(X, y)
     return X, y, lr
 
 

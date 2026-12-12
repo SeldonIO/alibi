@@ -446,7 +446,7 @@ class NumpyEncoder(json.JSONEncoder):
                 ),
         ):
             return int(obj)
-        elif isinstance(obj, (np.float_, np.float16, np.float32, np.float64)):
+        elif isinstance(obj, np.floating):
             return float(obj)
         elif isinstance(obj, (np.ndarray,)):
             return obj.tolist()

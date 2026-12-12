@@ -35,10 +35,12 @@ jobs:
     strategy:
       matrix:
         os: [ ubuntu-latest ]
-        python-version: ['3.9', '3.10', '3.11', '3.12']
-        include: # Run windows tests on only one python version
+        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        include: # Run windows tests on representative python versions
           - os: windows-latest
             python-version: '3.11'
+          - os: windows-latest
+            python-version: '3.14'
 
     steps:
       - name: Checkout code

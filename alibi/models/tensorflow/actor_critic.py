@@ -8,6 +8,7 @@ import tensorflow as tf
 import tensorflow.keras as keras
 
 
+@keras.utils.register_keras_serializable()
 class Actor(keras.Model):
     """
     Actor network. The network follows the standard actor-critic architecture used in Deep Reinforcement Learning.
@@ -75,6 +76,7 @@ class Actor(keras.Model):
         return cls(**config)
 
 
+@keras.utils.register_keras_serializable()
 class Critic(keras.Model):
     """
     Critic network. The network follows the standard actor-critic architecture used in Deep Reinforcement Learning.

@@ -276,7 +276,12 @@ def get_quantiles(values: np.ndarray, num_quantiles: int = 11, interpolation='li
 
     """
     percentiles = np.linspace(0, 100, num=num_quantiles)
-    quantiles = np.percentile(values, percentiles, axis=0, interpolation=interpolation)  # type: ignore[call-overload]
+    if np.lib.NumpyVersion(np.__version__) >= '1.22.0':
+        quantiles = np.percentile(values, percentiles, axis=0, method=interpolation)
+    else:
+        quantiles = np.percentile(  # type: ignore[call-overload]
+            values, percentiles, axis=0, interpolation=interpolation
+        )
     return quantiles
 
 
